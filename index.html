@@ -77,7 +77,7 @@ details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2
 .qrow .st b{min-width:22px;text-align:center}
 .banner{background:var(--sand);border-radius:12px;padding:10px 14px;font-size:14px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;max-width:90%}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5}
 .tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:15px;line-height:1.15;padding:4px 6px;color:var(--mut)}
 .it .sub{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:500}
 .fora{font-size:14px;color:var(--mut);background:var(--sand);border-radius:12px;padding:10px 14px;margin:10px 0 0}
@@ -111,21 +111,14 @@ details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2
       <div><b class="num" id="sFalta">—</b><span id="sFaltaL">sobra no caixa</span></div>
     </div>
   </div>
-  <div class="pix"><div><span>Pix da Daiane (chave aleatória)</span><b id="pixKey">42dfb4f8-7f63-46de-b76b-88d0c6d4c25d</b></div><button class="btn" type="button" id="cpPix">Copiar Pix</button></div>
-  <nav class="tabs" role="tablist" aria-label="Seções"><button type="button" role="tab" id="tContas" data-tab="contas" aria-selected="true">Despesas</button><button type="button" role="tab" id="tCasa" data-tab="casa" aria-selected="false">Aluguel da casa</button><button type="button" role="tab" id="tCompras" data-tab="compras" aria-selected="false">Lista de compras</button></nav>
+  <div class="pix"><div><span>Pix da Daiane dos Anjos (chave aleatória)</span><b id="pixKey">42dfb4f8-7f63-46de-b76b-88d0c6d4c25d</b></div><button class="btn" type="button" id="cpPix">Copiar Pix</button></div>
+  <nav class="tabs" role="tablist" aria-label="Seções"><button type="button" role="tab" id="tContas" data-tab="contas" aria-selected="true">Despesas</button><button type="button" role="tab" id="tCasa" data-tab="casa" aria-selected="false">Aluguel da casa</button></nav>
   <div id="banner" class="banner" hidden></div>
   <div id="vCasa" hidden>
     <div class="sec"><h2>Aluguel da casa</h2><span class="hint" id="aInfo"></span></div>
     <div class="gtot" id="aTot" style="margin:10px 0"></div>
     <div class="list" id="casa"><div class="p"><span class="hint">Carregando…</span></div></div>
     <div class="btns" style="margin-top:10px"><button class="btn gh" type="button" id="edA">Editar aluguel</button></div>
-  </div>
-  <div id="vCompras" hidden>
-    <div class="sec"><h2>Lista de compras</h2><span class="hint" id="cProg"></span></div>
-    <div class="prog" aria-hidden="true"><i id="cBar"></i></div>
-    <p class="hint" style="margin-top:8px">Toque no item para editar</p>
-    <div id="compras"><p class="hint">Carregando…</p></div>
-    <div class="btns" style="margin-top:14px"><button class="btn" type="button" id="addC">Adicionar item</button></div>
   </div>
   <div id="vContas" style="display:flex;flex-direction:column;gap:20px">
   <section>
@@ -210,7 +203,7 @@ function renderCasa(){
 const itens=()=>[...S.C.entries()].sort((a,b)=>(a[1].ordem??0)-(b[1].ordem??0));
 function cats(){const m=new Map();for(const[id,x]of itens()){const c=String(x.cat||"Outros").trim()||"Outros";if(!m.has(c))m.set(c,[]);m.get(c).push([id,x])}return m}
 function renderC(){
-  if(!S.cLoaded)return;
+  if(!S.cLoaded||!$("compras"))return;
   const all=itens(),n=all.length,ok=all.filter(([,x])=>x.ok).length;
   $("cProg").textContent=n?ok+" de "+n+" comprados":"";$("cBar").style.width=n?(ok/n*100)+"%":"0";
   const gOf=c=>/^drinks?$/i.test(c)?"Drinks":/^cervejas?$/i.test(c)?"Cerveja":/^(carnes?|churrasco)$/i.test(c)?"Carnes":"Mercado",gR={Mercado:0,Carnes:1,Drinks:2,Cerveja:3};
@@ -268,8 +261,8 @@ function editC(id){
 }
 async function toggleC(id){const x=S.C.get(id);if(!x)return;
   try{await S.db.collection("compras").doc(id).set({...x,ok:!x.ok})}catch(e){toast(msgDb())}}
-function tab(t){t=t==="compras"||t==="casa"?t:"contas";S.tab=t;
-  $("vCompras").hidden=t!=="compras";$("vCasa").hidden=t!=="casa";render();$("vContas").style.display=t==="contas"?"flex":"none";
+function tab(t){t=t==="casa"?t:"contas";S.tab=t;
+  $("vCasa").hidden=t!=="casa";render();$("vContas").style.display=t==="contas"?"flex":"none";
   document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)))}
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
   const h=b.dataset.tab==="contas"?"#despesas":"#"+b.dataset.tab;if(location.hash!==h)location.hash=h;else tab(b.dataset.tab)});
@@ -375,8 +368,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-pgc],[data
     if(first&&!s.metadata.fromCache){first=false;S.loaded++;if(S.loaded>=2){clearTimeout(timer);banner("")}}render()},
     ()=>{clearTimeout(timer);banner("Não deu para carregar. Recarregue a página.")})};
   sub("pessoas",S.P);sub("despesas",S.D);
-  db.collection("compras").onSnapshot(s=>{S.C.clear();s.docs.forEach(d=>S.C.set(d.id,d.data()));if(!s.metadata.fromCache)S.cLoaded=true;if(S.cLoaded||S.C.size)S.cLoaded=true;renderC()},
-    ()=>{$("compras").innerHTML=`<p class="hint">Não deu para carregar a lista. Recarregue a página.</p>`});
 })();
 }
 </script>
