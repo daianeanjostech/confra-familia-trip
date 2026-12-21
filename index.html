@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Confra Família trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: alegre e prático, de grupo de amigos em viagem de verão.
+   IDEA: um ingresso/bilhete de viagem dividido entre a turma.
+   PICTURE: faixa do topo como bilhete com sol e ondas; a lista de quem paga quanto é o centro.
+   COLOUR and TYPE: azul-mar dominante, areia de apoio, amarelo-sol de destaque; Outfit + Figtree.
+   LAYOUT: coluna única de celular: bilhete, quanto cada um paga, despesas, adicionar. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#F4F7F8,#0C1A22);--card:light-dark(#FFFFFF,#132833);--ink:light-dark(#0D2530,#E8F2F5);--mut:light-dark(#5A7380,#97B1BC);
+ --line:light-dark(#DCE6EA,#23404D);--sea:#0E6F8A;--sea2:light-dark(#0A5A71,#3FB3D1);--sun:#FFC933;--sand:light-dark(#F6EBD3,#2A2A1E);
+ --ok:light-dark(#1C7A4E,#5FD39A);--okbg:light-dark(#DDF3E7,#163A2A);--warn:light-dark(#B04A1A,#F2A276)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:600px;margin:0 auto;padding:14px 16px 72px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:Outfit,Figtree,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+h2{font-size:22px;font-weight:800}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ticket{position:relative;background:var(--sea);color:#fff;border-radius:20px;padding:20px 20px 0;overflow:hidden}
+.ticket svg.art{position:absolute;right:-10px;top:-6px;width:150px;height:150px;pointer-events:none}
+.ticket .dt{font-weight:600;opacity:.9;font-size:15px}
+.ticket h1{font-size:clamp(30px,8vw,42px);font-weight:800;margin:4px 0 14px;max-width:70%}
+.stub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border-top:2px dashed rgba(255,255,255,.45);margin:0 -20px;padding:14px 20px 18px;background:rgba(0,0,0,.12)}
+.stub b{display:block;font-family:Outfit,sans-serif;font-size:clamp(18px,5vw,24px);font-weight:800}
+.stub span{font-size:13px;opacity:.85}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hint{color:var(--mut);font-size:14px;margin:0}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.p{display:grid;grid-template-columns:44px 1fr auto;gap:2px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.p:last-child{border-bottom:0}
+.p{grid-template-columns:1fr auto;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.p .nm{font-weight:700;font-size:17px;background:none;border:0;padding:0;text-align:left;min-height:32px}
+.addpg{min-height:38px;margin-top:6px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--sea2);background:transparent;color:var(--sea2);font-weight:700;font-size:14px}
+.dsc{color:var(--ink);font-weight:600}
+.hist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.hist div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}.hist div:last-child{border-bottom:0}
+.p .tot{font-family:Outfit,sans-serif;font-weight:800;font-size:20px;text-align:right}
+.p .tot.pos{color:var(--ok)}.p .tot.neg{color:var(--warn)}
+.sd{display:flex;gap:14px;text-align:right}.fig small{display:block;font-size:12px;color:var(--mut);font-weight:600}
+.fig b{font-family:Outfit,sans-serif;font-weight:800;font-size:18px}.fig b.pos{color:var(--ok)}.fig b.neg{color:var(--warn)}
+.p .ln{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.p .ch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;font-size:12px;color:var(--mut)}
+.negc{background:light-dark(#F8E3D8,#3D2619);color:var(--warn)}
+.chip{padding:2px 8px;border-radius:99px;background:var(--sand);color:var(--ink);font-size:12px;font-weight:600}
+.okc{background:var(--okbg);color:var(--ok)}
+.d{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:14px;border-bottom:1px solid var(--line);width:100%;text-align:left;background:none;border-left:0;border-right:0;border-top:0}
+.d:last-child{border-bottom:0}
+.d .dn{font-weight:700;font-size:17px}
+.d .dv{font-family:Outfit,sans-serif;font-weight:800;font-size:20px;text-align:right}
+.d .dm{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.d .falta{color:var(--warn);font-weight:600}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--sea2);color:#fff}
+.btn.gh{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.dan{background:var(--warn);color:#fff}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:10px}
+.sh{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:560px;max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:12px;margin-bottom:env(safe-area-inset-bottom,0)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
+label.f select{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
+.pp{grid-column:1/-1;margin-top:6px;font-size:14px;background:var(--sand);border-radius:10px;padding:6px 10px}
+label.f input{border:1.5px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;min-height:44px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:40px;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.pick button[aria-pressed=true]{background:var(--sea2);border-color:var(--sea2);color:#fff}
+.err{color:var(--warn);font-size:14px;margin:0}
+details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2);min-height:32px}
+.qrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}.qrow:last-child{border-bottom:0}
+.qrow .st{display:flex;align-items:center;gap:8px}.qrow .st button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-weight:800;font-size:18px}
+.qrow .st b{min-width:22px;text-align:center}
+.banner{background:var(--sand);border-radius:12px;padding:10px 14px;font-size:14px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0));background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;max-width:90%}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:6px;z-index:5}
+.tabs button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:15px;line-height:1.15;padding:4px 6px;color:var(--mut)}
+.it .sub{grid-column:1/-1;font-size:13px;color:var(--mut);font-weight:500}
+.fora{font-size:14px;color:var(--mut);background:var(--sand);border-radius:12px;padding:10px 14px;margin:10px 0 0}
+.tabs button[aria-selected=true]{background:var(--sea2);color:#fff}
+.cat{margin-top:14px}.cat h3{font-family:Outfit,sans-serif;font-size:17px;font-weight:800;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.cat h3 small{font-family:Figtree,sans-serif;font-size:13px;color:var(--mut);font-weight:600}
+.it{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:0 6px;border-bottom:1px solid var(--line);min-height:52px}.it:last-child{border-bottom:0}
+.it .ck{width:44px;height:52px;border:0;background:none;display:grid;place-items:center;padding:0}
+.it .ck span{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:15px;font-weight:800}
+.it .ck[aria-pressed=true] span{background:var(--ok);border-color:var(--ok)}
+.it .ed{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:10px 14px 10px 0;min-height:52px}
+.it .in{font-weight:600}.it .iq{font-weight:700;color:var(--sea2);text-align:right;white-space:nowrap}
+.it.done .in,.it.done .iq{text-decoration:line-through;color:var(--mut)}
+.prev{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;display:flex;flex-direction:column;gap:8px}.prev[hidden]{display:none}
+.gtot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--sand);font-family:Outfit,sans-serif;font-weight:800;font-size:17px}
+.prev .pv{font-family:Outfit,sans-serif;font-size:24px;font-weight:800;color:var(--sea2)}.pvr{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ok);width:0}
+@media (prefers-reduced-motion:no-preference){.sh{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style></head><body>
+<div class="wrap">
+  <div class="ticket">
+    <svg class="art" viewBox="0 0 150 150" aria-hidden="true"><circle cx="92" cy="58" r="30" fill="#FFC933"/><circle cx="92" cy="58" r="40" fill="#FFC933" opacity=".18"/><path d="M0 112 Q19 100 38 112 T76 112 T114 112 T152 112 V150 H0Z" fill="#3FB3D1" opacity=".55"/><path d="M0 126 Q19 114 38 126 T76 126 T114 126 T152 126 V150 H0Z" fill="#fff" opacity=".22"/></svg>
+    <div class="dt">18 a 20 de dezembro</div>
+    <h1>Confra Família trip</h1>
+    <div class="stub">
+      <div><b class="num" id="sPago">—</b><span>total pago</span></div>
+      <div><b class="num" id="sFalta">—</b><span id="sFaltaL">sobra no caixa</span></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Seções"><button type="button" role="tab" id="tContas" data-tab="contas" aria-selected="true">Despesas</button><button type="button" role="tab" id="tCasa" data-tab="casa" aria-selected="false">Aluguel da casa</button><button type="button" role="tab" id="tCompras" data-tab="compras" aria-selected="false">Lista de compras</button></nav>
+  <div id="banner" class="banner" hidden></div>
+  <div id="vCasa" hidden>
+    <div class="sec"><h2>Aluguel da casa</h2><span class="hint" id="aInfo"></span></div>
+    <div class="gtot" id="aTot" style="margin:10px 0"></div>
+    <div class="list" id="casa"><div class="p"><span class="hint">Carregando…</span></div></div>
+    <div class="btns" style="margin-top:10px"><button class="btn gh" type="button" id="edA">Editar aluguel</button></div>
+  </div>
+  <div id="vCompras" hidden>
+    <div class="sec"><h2>Lista de compras</h2><span class="hint" id="cProg"></span></div>
+    <div class="prog" aria-hidden="true"><i id="cBar"></i></div>
+    <p class="hint" style="margin-top:8px">Toque no item para editar</p>
+    <div id="compras"><p class="hint">Carregando…</p></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" type="button" id="addC">Adicionar item</button></div>
+  </div>
+  <div id="vContas" style="display:flex;flex-direction:column;gap:20px">
+  <section>
+    <div class="list" id="pessoas"><div class="p"><span></span><span class="hint">Carregando…</span></div></div>
+    <div class="btns" style="margin-top:10px"><button class="btn gh" type="button" id="addP">Adicionar pessoa</button></div>
+  </section>
+  <section>
+    <div class="sec"><h2>Despesas</h2><span class="hint">toque para editar</span></div>
+    <div class="list" id="despesas" style="margin-top:10px"></div>
+    <div class="btns" style="margin-top:10px"><button class="btn" type="button" id="addD">Adicionar despesa</button></div>
+  </section>
+  </div>
+</div>
+<div id="ovr"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const S={db:null,P:new Map(),D:new Map(),C:new Map(),cLoaded:false,loaded:0};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const brl=v=>(Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const r2=v=>Math.round((Number(v)||0)*100)/100;
+const parseV=s=>{s=String(s||"").replace(/[R$\s]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");const n=parseFloat(s);return isNaN(n)?null:n};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)};
+const banner=m=>{$("banner").textContent=m||"";$("banner").hidden=!m};
+const msgDb=()=>"Não deu para salvar agora. Confira a internet e tente de novo.";
+const pessoas=()=>[...S.P.entries()].sort((a,b)=>String(a[1].nome).localeCompare(String(b[1].nome),"pt-BR",{sensitivity:"base"}));
+const pessoasD=()=>pessoas().filter(([,p])=>!p.soCasa);
+const aluguel=()=>[...S.D.entries()].find(([,d])=>d.casa);
+const despesas=()=>[...S.D.entries()].filter(([,d])=>!d.casa).sort((a,b)=>(a[1].ordem??99)-(b[1].ordem??99));
+const quem=x=>(x.participantes||[]).filter(id=>S.P.has(id)&&(x.casa||!S.P.get(id).soCasa));
+const cota=(x,id)=>Math.max(1,Math.round(Number((x.cotas||{})[id])||1));
+const nCotas=x=>quem(x).reduce((s,id)=>s+cota(x,id),0);
+const up=v=>Math.ceil(v*100-1e-6)/100;
+
+function calc(){
+  const por=new Map();pessoas().forEach(([id])=>por.set(id,{tot:0,itens:[]}));
+  let tot=0;
+  for(const[,d]of despesas()){const ids=quem(d),v=Number(d.valor)||0;tot+=v;if(!ids.length)continue;const parte=up(v/nCotas(d));
+    ids.forEach(id=>{const p=por.get(id),c=cota(d,id);p.tot+=parte*c;p.itens.push(d.nome+(c>1?" ×"+c:""))})}
+  let pago=0;for(const[id]of por)pago+=Number(S.P.get(id).pagou)||0;
+  return{por,tot:r2(tot),pago:r2(pago)};
+}
+function render(){
+  const k=calc(),ps=pessoas(),ds=despesas();
+  if(S.loaded<2&&!ps.length)return;
+  const ca=renderCasa();
+  const sp=S.tab==="casa"?ca.pago:k.pago,st=S.tab==="casa"?ca.tot:k.tot;
+  $("sPago").textContent=brl(sp);const cx=r2(sp-st);$("sFalta").textContent=brl(Math.abs(cx));$("sFaltaL").textContent=cx<0?"falta pagar":"sobra no caixa";
+  
+  const pv=ps.filter(([id,x])=>!x.soCasa).filter(([id,x])=>k.por.get(id).tot>0||Number(x.pagou));
+  $("pessoas").innerHTML=pv.length?pv.map(([id,x])=>{const p=k.por.get(id),pg=Number(x.pagou)||0,sd=r2(pg-p.tot);return`<div class="p">
+    <button class="nm" type="button" data-p="${esc(id)}">${esc(x.nome)}</button><span class="sd"><span class="fig"><small>Saldo</small><b class="num pos">${brl(Math.max(0,sd))}</b></span><span class="fig"><small>Deve</small><b class="num ${sd<-0.004?"neg":""}">${brl(Math.max(0,-sd))}</b></span></span>
+    <span class="ln"><span class="num">Pagou ${brl(pg)}</span>${x.descPago?` <span class="dsc">(${esc(x.descPago)})</span>`:""} · parte dela <span class="num">${brl(p.tot)}</span></span>
+    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?`<span class="chip negc">Está devendo</span>`:`<span class="chip">Em dia</span>`}${p.itens.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</span>
+    <span class="ch"><button class="addpg" type="button" data-pg="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém na lista ainda.</span></div>`;
+  $("despesas").innerHTML=ds.length?ds.map(([id,d])=>{const n=quem(d).length,nc=nCotas(d),v=Number(d.valor)||0;return`<button class="d" type="button" data-d="${esc(id)}">
+    <span class="dn">${esc(d.nome)}</span><span class="dv num">${v?brl(v):"—"}</span>
+    <span class="dm">${d.unidade?esc(nc+" "+d.unidade):`${n} ${n===1?"pessoa":"pessoas"}${nc>n?" · "+nc+" cotas":""}${v&&n?" · "+brl(up(v/nc))+(nc>n?" por cota":" cada"):""}${!v?` · <span class="falta">falta o valor</span>`:""}`}</span></button>`}).join(""):`<div class="d"><span class="hint">Nenhuma despesa ainda.</span></div>`;
+}
+
+function renderCasa(){
+  const a=aluguel();
+  if(!a){$("casa").innerHTML=`<div class="p"><span class="hint">Aluguel ainda não cadastrado.</span></div>`;$("aTot").hidden=true;$("edA").hidden=true;$("aInfo").textContent="";return{pago:0,tot:0}}
+  const[aid,d]=a,ids=quem(d),v=Number(d.valor)||0,nc=nCotas(d),parte=nc?up(v/nc):0;
+  $("edA").hidden=false;$("edA").dataset.d=aid;
+  const rows=pessoas().filter(([id,x])=>ids.includes(id)||Number(x.pagouCasa));
+  let pago=0;
+  $("casa").innerHTML=rows.length?rows.map(([id,x])=>{const c=ids.includes(id)?r2(parte*cota(d,id)):0,pg=Number(x.pagouCasa)||0,sd=r2(pg-c);pago+=pg;
+    const h=(x.pagamentos||[]).filter(g=>g.casa);
+    return`<div class="p"><span class="nm" style="display:flex;align-items:center">${esc(x.nome)}</span><span class="sd"><span class="fig"><small>Saldo</small><b class="num pos">${brl(Math.max(0,sd))}</b></span><span class="fig"><small>Deve</small><b class="num ${sd<-0.004?"neg":""}">${brl(Math.max(0,-sd))}</b></span></span>
+    <span class="ln"><span class="num">Pagou ${brl(pg)}</span> · parte dela <span class="num">${brl(c)}</span>${h.length?" · "+h.map(g=>esc((g.data||"").split("-").reverse().join("/"))).filter(Boolean).join(", "):""}</span>
+    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?`<span class="chip negc">Está devendo</span>`:`<span class="chip">Em dia</span>`}</span>
+    <span class="ch"><button class="addpg" type="button" data-pgc="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém no aluguel.</span></div>`;
+  pago=r2(pago);const resp=d.pagoPor&&S.P.get(d.pagoPor);
+  $("aInfo").textContent=ids.length+" pessoas · "+brl(parte)+" cada";
+  $("aTot").hidden=false;$("aTot").innerHTML=`<span>Total ${brl(v)}${resp?`<br><small style="font-family:Figtree;font-weight:600;font-size:13px">Responsável: ${esc(resp.nome)}</small>`:""}</span><span style="text-align:right">Pago ${brl(pago)}<br><small style="font-family:Figtree;font-weight:600;font-size:13px">${v-pago>0.004?"Falta "+brl(r2(v-pago)):"Quitado"}</small></span>`;
+  return{pago,tot:r2(v)};
+}
+const itens=()=>[...S.C.entries()].sort((a,b)=>(a[1].ordem??0)-(b[1].ordem??0));
+function cats(){const m=new Map();for(const[id,x]of itens()){const c=String(x.cat||"Outros").trim()||"Outros";if(!m.has(c))m.set(c,[]);m.get(c).push([id,x])}return m}
+function renderC(){
+  if(!S.cLoaded)return;
+  const all=itens(),n=all.length,ok=all.filter(([,x])=>x.ok).length;
+  $("cProg").textContent=n?ok+" de "+n+" comprados":"";$("cBar").style.width=n?(ok/n*100)+"%":"0";
+  const gOf=c=>/^drinks?$/i.test(c)?"Drinks":/^cervejas?$/i.test(c)?"Cerveja":/^(carnes?|churrasco)$/i.test(c)?"Carnes":"Mercado",gR={Mercado:0,Carnes:1,Drinks:2,Cerveja:3};
+  const cl=[...cats()].sort((a,b)=>gR[gOf(a[0])]-gR[gOf(b[0])]);
+  $("compras").innerHTML=n?cl.map(([c,l],i)=>`<div class="cat"><h3><span>${esc(c)}</span><small>${l.filter(([,x])=>x.ok).length}/${l.length}</small></h3><div class="list">${l.map(([id,x])=>`<div class="it${x.ok?" done":""}"><button class="ck" type="button" data-ck="${esc(id)}" aria-pressed="${!!x.ok}" aria-label="Comprado: ${esc(x.nome)}"><span>${x.ok?"✓":""}</span></button><button class="ed" type="button" data-c="${esc(id)}"><span class="in">${esc(x.nome)}</span><span class="iq">${esc(x.qtd||"")}</span></button></div>`).join("")}</div></div>`).join(""):`<div class="list" style="margin-top:12px"><div class="d"><span class="hint">Nenhum item na lista ainda.</span></div></div>`;
+}
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+const ALIAS={"cebola branca":"cebola","requeijao cremoso":"requeijao"};
+const FORA=/\b(picanha|cupim|bananinha|frango|coracao|toscana|linguica|carnes?|charque|camarao|peixes?|tilapia|costela|maminha|alcatra|fraldinha|contra-file|bacon|calabresa|cervejas?)\b/;
+const SECS=[["Mercearia",/creme de|extrato|condensado|em po|fermento|farinha|acucar|azeite|pimenta-do|paprica|soja|arroz|chocolate|cafe|maionese/],["Hortifrúti",/tomate|cebola|alho|pimentao|cheiro|salsinha|limao|abacaxi|coco|gengibre|banana|louro/],["Padaria",/\bpao\b/],["Frios e laticínios",/queijo|requeijao|cream cheese|catupiry|margarina|manteiga|^leite|^ovos?$/],["Bebidas",/agua|refri|suco|vodca|vinho|cachaca|gelo|whisky|gin|espumante/],["Churrasco e casa",/carvao|acendedor|guardanapo|copo|prato|papel|saco|descartave/]];
+const secOf=k=>(SECS.find(([,r])=>r.test(k))||["Mercearia"])[0];
+S.U=new Map();
+function renderU(){
+  const g=new Map(),fora=[];
+  for(const[id,x]of itens()){const n=norm(x.nome);
+    if(FORA.test(n)||/^(carnes?|cervejas?)$/.test(norm(x.cat))){fora.push(x.nome);continue}
+    const k=ALIAS[n]||n;if(!g.has(k))g.set(k,{nome:x.nome,sec:secOf(k),p:[]});
+    const e=g.get(k);if(String(x.nome).length<String(e.nome).length)e.nome=x.nome;e.p.push({id,qtd:x.qtd||"",cat:String(x.cat||"Outros").trim(),ok:!!x.ok})}
+  S.U=g;const all=[...g.values()],n=all.length,ok=all.filter(e=>e.p.every(p=>p.ok)).length;
+  $("uProg").textContent=n?ok+" de "+n+" comprados":"";$("uBar").style.width=n?(ok/n*100)+"%":"0";
+  const order=[...SECS.map(s=>s[0])];
+  const by=new Map(order.map(s=>[s,[]]));for(const[k,e]of g)by.get(e.sec).push([k,e]);
+  $("unica").innerHTML=n?[...by].filter(([,l])=>l.length).map(([s,l])=>{l.sort((a,b)=>a[1].nome.localeCompare(b[1].nome,"pt-BR"));
+    return`<div class="cat"><h3><span>${esc(s)}</span><small>${l.filter(([,e])=>e.p.every(p=>p.ok)).length}/${l.length}</small></h3><div class="list">${l.map(([k,e])=>{const d=e.p.every(p=>p.ok),q=e.p.map(p=>p.qtd).filter(Boolean).join(" + ");
+      return`<div class="it${d?" done":""}"><button class="ck" type="button" data-uk="${esc(k)}" aria-pressed="${d}" aria-label="Comprado: ${esc(e.nome)}"><span>${d?"✓":""}</span></button><div class="ed"><span class="in">${esc(e.nome)}</span><span class="iq">${esc(q)}</span>${e.p.length>1?`<span class="sub">Para: ${esc([...new Set(e.p.map(p=>p.cat))].join(" · "))}</span>`:""}</div></div>`}).join("")}</div></div>`}).join(""):`<div class="list" style="margin-top:12px"><div class="d"><span class="hint">Nenhum item na lista ainda.</span></div></div>`;
+}
+async function toggleU(k){const e=S.U.get(k);if(!e)return;const to=!e.p.every(p=>p.ok);
+  try{for(const p of e.p){const x=S.C.get(p.id);if(x&&!!x.ok!==to)await S.db.collection("compras").doc(p.id).set({...x,ok:to})}}catch(err){toast(msgDb())}}
+async function copyU(){const by=new Map();for(const e of S.U.values()){if(e.p.every(p=>p.ok))continue;const q=e.p.map(p=>p.qtd).filter(Boolean).join(" + ");if(!by.has(e.sec))by.set(e.sec,[]);by.get(e.sec).push("- "+e.nome+(q?" ("+q+")":""))}
+  const t="Lista da confra\n"+SECS.map(s=>s[0]).filter(s=>by.has(s)).map(s=>"\n"+s+"\n"+by.get(s).sort((a,b)=>a.localeCompare(b,"pt-BR")).join("\n")).join("\n");
+  try{await navigator.clipboard.writeText(t);toast("Lista copiada")}catch(e){toast("Não deu para copiar aqui.")}}
+function editC(id){
+  const x=id?{...S.C.get(id)}:{cat:"",nome:"",qtd:"",ok:false,ordem:Date.now()};
+  const cs=[...cats().keys()],cur=id?(String(x.cat||"").trim()||"Outros"):"";
+  sheet(`<h2>${id?"Editar item":"Novo item"}</h2>
+    <label class="f">Item<input id="cn" value="${esc(x.nome)}" placeholder="ex.: Carvão"></label>
+    <label class="f">Quantidade<input id="cq" value="${esc(x.qtd||"")}" placeholder="ex.: 2 pacotes, 1kg"></label>
+    <label class="f">Em qual lista vai o item<select id="cs">${id?"":`<option value="" disabled ${cs.length?"selected":""}>Escolha a lista</option>`}${cs.map(c=>`<option value="${esc(c)}" ${c===cur?"selected":""}>${esc(c)}</option>`).join("")}<option value="__new" ${cs.length?"":"selected"}>+ Nova lista…</option></select></label>
+    <label class="f" id="cnl" style="display:none">Nome da nova lista<input id="cc" placeholder="ex.: Churrasco"></label>
+    <p class="err" id="ce" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="ok">Salvar</button><button class="btn gh" type="button" id="cx">Cancelar</button>${id?`<button class="btn gh" type="button" id="del" style="margin-left:auto">Excluir</button>`:""}</div>`,()=>{
+    const nw=()=>{$("cnl").style.display=$("cs").value==="__new"?"flex":"none"};
+    $("cs").onchange=()=>{nw();if($("cs").value==="__new")$("cc").focus()};nw();
+    $("cx").onclick=close;if(!id)$("cn").focus();
+    $("ok").onclick=async()=>{const nome=$("cn").value.trim();
+      if(!nome){$("ce").textContent="Escreva o nome do item.";$("ce").hidden=false;return}
+      const nova=$("cs").value==="__new",cat=nova?$("cc").value.trim():$("cs").value;
+      if(!cat){$("ce").textContent=nova?"Escreva o nome da nova lista.":"Escolha em qual lista vai o item.";$("ce").hidden=false;return}
+      $("ok").disabled=true;
+      try{const ref=id?S.db.collection("compras").doc(id):S.db.collection("compras").doc();
+        await ref.set({...(id?S.C.get(id)||x:x),nome,qtd:$("cq").value.trim(),cat});close();toast("Item salvo")}
+      catch(e){$("ce").textContent=msgDb();$("ce").hidden=false;$("ok").disabled=false}};
+    if(id)confirmDel($("del"),async()=>{try{await S.db.collection("compras").doc(id).delete();close();toast("Item excluído")}catch(e){toast(msgDb())}});
+  });
+}
+async function toggleC(id){const x=S.C.get(id);if(!x)return;
+  try{await S.db.collection("compras").doc(id).set({...x,ok:!x.ok})}catch(e){toast(msgDb())}}
+function tab(t){t=t==="compras"||t==="casa"?t:"contas";S.tab=t;
+  $("vCompras").hidden=t!=="compras";$("vCasa").hidden=t!=="casa";render();$("vContas").style.display=t==="contas"?"flex":"none";
+  document.querySelectorAll(".tabs [data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===t)))}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;
+  const h=b.dataset.tab==="contas"?"#despesas":"#"+b.dataset.tab;if(location.hash!==h)location.hash=h;else tab(b.dataset.tab)});
+addEventListener("hashchange",()=>tab(location.hash.slice(1)));tab(location.hash.slice(1));
+
+function sheet(html,ready){$("ovr").innerHTML=`<div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true">${html}</div></div>`;
+  $("ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});ready&&ready()}
+function close(){$("ovr").innerHTML=""}
+function confirmDel(btn,fn){btn.onclick=()=>{if(btn.dataset.ok!=="1"){btn.dataset.ok="1";btn.textContent="Confirmar: apagar";btn.className="btn dan";return}fn()}}
+
+function editD(id){
+  const x=id?{...S.D.get(id)}:{nome:"",valor:null,participantes:pessoasD().map(([i])=>i),ordem:Date.now()};
+  const sel=new Set(quem(x)),ct={...(x.cotas||{})};
+  sheet(`<h2>${id?"Editar despesa":"Nova despesa"}</h2>
+    <label class="f">Despesa<input id="dn" value="${esc(x.nome)}" placeholder="ex.: Gelo"></label>
+    <label class="f">Responsável pagamento total<select id="dpp"><option value="">Não definido</option>${pessoasD().map(([i,p])=>`<option value="${esc(i)}" ${i===x.pagoPor?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></label>
+    <label class="f">Valor total (R$)<input id="dv" inputmode="decimal" placeholder="ex.: 350,00" value="${x.valor!=null?String(x.valor).replace(".",","):""}"></label>
+    <div class="sec"><span class="hint" style="font-weight:600">Quem participa</span><span class="hint" id="dc"></span></div>
+    <div class="btns"><button class="btn gh" type="button" id="all">Todos</button><button class="btn gh" type="button" id="none">Ninguém</button></div>
+    <div class="pick" id="pk">${pessoasD().map(([i,p])=>`<button type="button" data-i="${esc(i)}" aria-pressed="${sel.has(i)}">${esc(p.nome)}</button>`).join("")}</div>
+    <details class="q" id="dq"${Object.values(ct).some(v=>v>1)?" open":""}><summary>Alguém paga mais de uma parte?</summary><div id="qs"></div></details>
+    <p class="err" id="de" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="ok">Salvar</button><button class="btn gh" type="button" id="cx">Cancelar</button>${id?`<button class="btn gh" type="button" id="del" style="margin-left:auto">Apagar</button>`:""}</div>`,()=>{
+    const cq=i=>Math.max(1,Number(ct[i])||1);
+    const upd=()=>{const v=parseV($("dv").value),n=sel.size,nc=[...sel].reduce((s,i)=>s+cq(i),0);$("dc").textContent=n+(n===1?" pessoa":" pessoas")+(nc>n?" · "+nc+" cotas":"")+(v&&n?" · "+brl(up(v/nc))+(nc>n?" por cota":" cada"):"");
+      $("pk").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(sel.has(b.dataset.i))));
+      $("qs").innerHTML=pessoasD().filter(([i])=>sel.has(i)).map(([i,p])=>`<div class="qrow"><span>${esc(p.nome)}</span><span class="st"><button type="button" data-q="${esc(i)}" data-s="-1" aria-label="Menos uma parte para ${esc(p.nome)}">−</button><b class="num">${cq(i)}</b><button type="button" data-q="${esc(i)}" data-s="1" aria-label="Mais uma parte para ${esc(p.nome)}">+</button></span></div>`).join("")||`<span class="hint">Escolha quem participa.</span>`};
+    $("qs").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;ct[b.dataset.q]=Math.max(1,cq(b.dataset.q)+Number(b.dataset.s));upd()};
+    upd();$("dv").addEventListener("input",upd);
+    $("pk").onclick=e=>{const b=e.target.closest("button");if(!b)return;sel.has(b.dataset.i)?sel.delete(b.dataset.i):sel.add(b.dataset.i);upd()};
+    $("all").onclick=()=>{pessoasD().forEach(([i])=>sel.add(i));upd()};$("none").onclick=()=>{sel.clear();upd()};
+    $("cx").onclick=close;
+    $("ok").onclick=async()=>{const nome=$("dn").value.trim(),raw=$("dv").value.trim(),v=raw?parseV(raw):null;
+      if(!nome){$("de").textContent="Escreva o nome da despesa.";$("de").hidden=false;return}
+      if(raw&&v==null){$("de").textContent="Escreva o valor assim: 350,00.";$("de").hidden=false;return}
+      try{const ref=id?S.db.collection("despesas").doc(id):S.db.collection("despesas").doc();
+        await ref.set({...x,nome,valor:v==null?null:r2(v),participantes:[...sel],cotas:Object.fromEntries([...sel].filter(i=>cq(i)>1).map(i=>[i,cq(i)])),pagoPor:$("dpp").value||null});close();toast("Despesa salva")}catch(e){$("de").textContent=msgDb();$("de").hidden=false}};
+    if(id)confirmDel($("del"),async()=>{try{await S.db.collection("despesas").doc(id).delete();close();toast("Despesa apagada")}catch(e){toast(msgDb())}});
+  });
+}
+function hoje(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addPag(id,casa){
+  const x=S.P.get(id);if(!x)return;
+  sheet(`<h2>${casa?"Aluguel: pagamento de ":"Pagamento de "}${esc(x.nome)}</h2>
+    <p class="hint">Já pagou ${brl(casa?x.pagouCasa:x.pagou)}${casa?" do aluguel":" nas despesas"}. O valor abaixo soma no que ela já pagou.</p>
+    <label class="f">Valor (R$)<input id="gv" inputmode="decimal" placeholder="ex.: 50,00"></label>
+    <label class="f">Data<input id="gd" type="date" value="${hoje()}"></label>
+    <label class="f">O que pagou<input id="go" placeholder="${casa?"ex.: parcela do aluguel":"ex.: cerveja, mercado"}" value="${casa?"Aluguel da casa":""}"></label>
+    <p class="err" id="ge" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="ok">Salvar pagamento</button><button class="btn gh" type="button" id="cx">Cancelar</button></div>`,()=>{
+    $("cx").onclick=close;$("gv").focus();
+    $("ok").onclick=async()=>{const v=parseV($("gv").value);
+      if(v==null||v===0){$("ge").textContent="Escreva o valor assim: 50,00.";$("ge").hidden=false;return}
+      const cur=S.P.get(id)||x,g={valor:r2(v),data:$("gd").value||hoje(),obs:$("go").value.trim()};
+      $("ok").disabled=true;
+      try{if(casa)await S.db.collection("pessoas").doc(id).set({...cur,pagouCasa:r2((Number(cur.pagouCasa)||0)+g.valor),pagamentos:[...(cur.pagamentos||[]),{...g,casa:true}]});
+        else await S.db.collection("pessoas").doc(id).set({...cur,pagou:r2((Number(cur.pagou)||0)+g.valor),pagamentos:[...(cur.pagamentos||[]),g],descPago:g.obs?[cur.descPago,g.obs].filter(Boolean).join(", "):(cur.descPago||"")});close();toast("Pagamento de "+brl(g.valor)+" salvo")}
+      catch(e){$("ge").textContent=msgDb();$("ge").hidden=false;$("ok").disabled=false}};
+  });
+}
+function editP(id){
+  const x=id?{...S.P.get(id)}:{nome:"",pagou:0,ordem:Date.now()};
+  sheet(`<h2>${id?"Editar pessoa":"Nova pessoa"}</h2>
+    <label class="f">Nome<input id="pn" value="${esc(x.nome)}"></label>
+    <label class="f">Quanto pagou nas despesas (R$)<input id="pv" inputmode="decimal" placeholder="ex.: 200,00" value="${x.pagou?String(x.pagou).replace(".",","):""}"></label>
+    <label class="f">O que pagou<input id="pdsc" placeholder="ex.: Aluguel da casa, cerveja" value="${esc(x.descPago||"")}"></label>
+    ${id&&(x.pagamentos||[]).filter(g=>!g.casa).length?`<span class="hint" style="font-weight:600">Pagamentos lançados</span><div class="hist">${x.pagamentos.filter(g=>!g.casa).map(g=>`<div><span>${esc([(g.data||"").split("-").reverse().join("/"),g.obs].filter(Boolean).join(" · ")||"Pagamento")}</span><b class="num">${brl(g.valor)}</b></div>`).join("")}</div>`:""}
+    ${id?"":`<p class="hint">A pessoa entra em todas as despesas. Depois dá para tirar de alguma.</p>`}
+    <p class="err" id="pe" hidden></p>
+    <div class="btns"><button class="btn" type="button" id="ok">Salvar</button><button class="btn gh" type="button" id="cx">Cancelar</button>${id?`<button class="btn gh" type="button" id="del" style="margin-left:auto">Tirar da viagem</button>`:""}</div>`,()=>{
+    $("cx").onclick=close;
+    $("ok").onclick=async()=>{const nome=$("pn").value.trim(),raw=$("pv").value.trim(),pv=raw?parseV(raw):0;
+      if(!nome){$("pe").textContent="Escreva o nome.";$("pe").hidden=false;return}
+      if(pv==null){$("pe").textContent="Escreva o valor assim: 200,00.";$("pe").hidden=false;return}
+      const d={...x,nome,pagou:r2(pv),descPago:$("pdsc").value.trim()};delete d.pago;
+      try{if(id){await S.db.collection("pessoas").doc(id).set(d)}
+        else{const ref=S.db.collection("pessoas").doc();await ref.set(d);
+          for(const[did,dd]of despesas())await S.db.collection("despesas").doc(did).set({...dd,participantes:[...(dd.participantes||[]),ref.id]})}
+        close();toast("Salvo")}catch(e){$("pe").textContent=msgDb();$("pe").hidden=false}};
+    if(id)confirmDel($("del"),async()=>{try{await S.db.collection("pessoas").doc(id).delete();
+      for(const[did,d]of despesas())if((d.participantes||[]).includes(id))await S.db.collection("despesas").doc(did).set({...d,participantes:d.participantes.filter(i=>i!==id)});
+      close();toast("Pessoa removida")}catch(e){toast(msgDb())}});
+  });
+}
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pgc],[data-pg],[data-p],[data-d],[data-c],[data-ck],[data-uk],#cpU,#addP,#addD,#addC");if(!b)return;
+  if(b.id==="cpU"){copyU();return}
+  if(!S.db){toast("Os dados ainda não carregaram.");return}
+  if(b.dataset.uk)toggleU(b.dataset.uk);else if(b.dataset.ck)toggleC(b.dataset.ck);else if(b.dataset.c)editC(b.dataset.c);else if(b.id==="addC")editC(null);
+  else if(b.dataset.pgc)addPag(b.dataset.pgc,true);else if(b.dataset.pg)addPag(b.dataset.pg);else if(b.dataset.p)editP(b.dataset.p);else if(b.dataset.d)editD(b.dataset.d);
+  else if(b.id==="addP")editP(null);else editD(null)});
+
+(async()=>{
+  if(!window.firebase||!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.projectId){banner("Configuração do Firebase não encontrada.");return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const db=firebase.firestore();
+  S.db=db;
+  const timer=setTimeout(()=>{if(S.loaded<2)banner("Os dados estão demorando. Confira a internet.")},10000);
+  const sub=(col,map)=>{let first=true;db.collection(col).onSnapshot(s=>{map.clear();s.docs.forEach(d=>map.set(d.id,d.data()));
+    if(first&&!s.metadata.fromCache){first=false;S.loaded++;if(S.loaded>=2){clearTimeout(timer);banner("")}}render()},
+    ()=>{clearTimeout(timer);banner("Não deu para carregar. Recarregue a página.")})};
+  sub("pessoas",S.P);sub("despesas",S.D);
+  db.collection("compras").onSnapshot(s=>{S.C.clear();s.docs.forEach(d=>S.C.set(d.id,d.data()));if(!s.metadata.fromCache)S.cLoaded=true;if(S.cLoaded||S.C.size)S.cLoaded=true;renderC()},
+    ()=>{$("compras").innerHTML=`<p class="hint">Não deu para carregar a lista. Recarregue a página.</p>`});
+})();
+}
+</script>
+</body></html>
