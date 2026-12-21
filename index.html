@@ -95,6 +95,10 @@ details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2
 .gtot{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--sand);font-family:Outfit,sans-serif;font-weight:800;font-size:17px}
 .prev .pv{font-family:Outfit,sans-serif;font-size:24px;font-weight:800;color:var(--sea2)}.pvr{display:flex;justify-content:space-between;gap:10px;font-weight:600}
 .prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--ok);width:0}
+.pix{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1.5px solid var(--sun);border-radius:16px;padding:12px 14px}
+.pix span{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.pix b{display:block;font-size:14px;font-weight:700;word-break:break-all;font-variant-numeric:tabular-nums}
+.pix .btn{flex:none;background:var(--sun);color:#0D2530}
 @media (prefers-reduced-motion:no-preference){.sh{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 </style></head><body>
 <div class="wrap">
@@ -107,6 +111,7 @@ details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2
       <div><b class="num" id="sFalta">—</b><span id="sFaltaL">sobra no caixa</span></div>
     </div>
   </div>
+  <div class="pix"><div><span>Pix da Daiane (chave aleatória)</span><b id="pixKey">42dfb4f8-7f63-46de-b76b-88d0c6d4c25d</b></div><button class="btn" type="button" id="cpPix">Copiar Pix</button></div>
   <nav class="tabs" role="tablist" aria-label="Seções"><button type="button" role="tab" id="tContas" data-tab="contas" aria-selected="true">Despesas</button><button type="button" role="tab" id="tCasa" data-tab="casa" aria-selected="false">Aluguel da casa</button><button type="button" role="tab" id="tCompras" data-tab="compras" aria-selected="false">Lista de compras</button></nav>
   <div id="banner" class="banner" hidden></div>
   <div id="vCasa" hidden>
@@ -270,6 +275,9 @@ document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.cl
   const h=b.dataset.tab==="contas"?"#despesas":"#"+b.dataset.tab;if(location.hash!==h)location.hash=h;else tab(b.dataset.tab)});
 addEventListener("hashchange",()=>tab(location.hash.slice(1)));tab(location.hash.slice(1));
 
+$("cpPix").addEventListener("click",async()=>{const k=$("pixKey").textContent.trim();
+  try{await navigator.clipboard.writeText(k)}catch(e){const t=document.createElement("textarea");t.value=k;document.body.appendChild(t);t.select();try{document.execCommand("copy")}catch(_){}t.remove()}
+  $("cpPix").textContent="Copiado!";toast("Chave Pix copiada");setTimeout(()=>{$("cpPix").textContent="Copiar Pix"},2000)});
 function sheet(html,ready){$("ovr").innerHTML=`<div class="ov" id="ov"><div class="sh" role="dialog" aria-modal="true">${html}</div></div>`;
   $("ov").addEventListener("click",e=>{if(e.target.id==="ov")close()});ready&&ready()}
 function close(){$("ovr").innerHTML=""}
