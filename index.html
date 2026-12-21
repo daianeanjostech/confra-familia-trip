@@ -175,7 +175,7 @@ function render(){
   $("pessoas").innerHTML=pv.length?pv.map(([id,x])=>{const p=k.por.get(id),pg=Number(x.pagou)||0,sd=r2(pg-p.tot);return`<div class="p">
     <button class="nm" type="button" data-p="${esc(id)}">${esc(x.nome)}</button><span class="sd"><span class="fig"><small>Saldo</small><b class="num pos">${brl(Math.max(0,sd))}</b></span><span class="fig"><small>Deve</small><b class="num ${sd<-0.004?"neg":""}">${brl(Math.max(0,-sd))}</b></span></span>
     <span class="ln"><span class="num">Pagou ${brl(pg)}</span>${x.descPago?` <span class="dsc">(${esc(x.descPago)})</span>`:""} · parte dela <span class="num">${brl(p.tot)}</span></span>
-    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?`<span class="chip negc">Está devendo</span>`:`<span class="chip">Em dia</span>`}${p.itens.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</span>
+    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?"":`<span class="chip">Em dia</span>`}${p.itens.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</span>
     <span class="ch"><button class="addpg" type="button" data-pg="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém na lista ainda.</span></div>`;
   $("despesas").innerHTML=ds.length?ds.map(([id,d])=>{const n=quem(d).length,nc=nCotas(d),v=Number(d.valor)||0;return`<button class="d" type="button" data-d="${esc(id)}">
     <span class="dn">${esc(d.nome)}</span><span class="dv num">${v?brl(v):"—"}</span>
@@ -193,7 +193,7 @@ function renderCasa(){
     const h=(x.pagamentos||[]).filter(g=>g.casa);
     return`<div class="p"><span class="nm" style="display:flex;align-items:center">${esc(x.nome)}</span><span class="sd"><span class="fig"><small>Saldo</small><b class="num pos">${brl(Math.max(0,sd))}</b></span><span class="fig"><small>Deve</small><b class="num ${sd<-0.004?"neg":""}">${brl(Math.max(0,-sd))}</b></span></span>
     <span class="ln"><span class="num">Pagou ${brl(pg)}</span> · parte dela <span class="num">${brl(c)}</span>${h.length?" · "+h.map(g=>esc((g.data||"").split("-").reverse().join("/"))).filter(Boolean).join(", "):""}</span>
-    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?`<span class="chip negc">Está devendo</span>`:`<span class="chip">Em dia</span>`}</span>
+    <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?"":`<span class="chip">Em dia</span>`}</span>
     <span class="ch"><button class="addpg" type="button" data-pgc="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém no aluguel.</span></div>`;
   pago=r2(pago);const resp=d.pagoPor&&S.P.get(d.pagoPor);
   $("aInfo").textContent=ids.length+" pessoas · "+brl(parte)+" cada";
