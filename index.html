@@ -312,14 +312,12 @@ function addPag(id,casa){
   sheet(`<h2>${casa?"Aluguel: pagamento de ":"Pagamento de "}${esc(x.nome)}</h2>
     <p class="hint">Já pagou ${brl(casa?x.pagouCasa:x.pagou)}${casa?" do aluguel":" nas despesas"}. O valor abaixo soma no que ela já pagou.</p>
     <label class="f">Valor (R$)<input id="gv" inputmode="decimal" placeholder="ex.: 50,00"></label>
-    <label class="f">Data<input id="gd" type="date" value="${hoje()}"></label>
-    <label class="f">O que pagou<input id="go" placeholder="${casa?"ex.: parcela do aluguel":"ex.: cerveja, mercado"}" value="${casa?"Aluguel da casa":""}"></label>
     <p class="err" id="ge" hidden></p>
     <div class="btns"><button class="btn" type="button" id="ok">Salvar pagamento</button><button class="btn gh" type="button" id="cx">Cancelar</button></div>`,()=>{
     $("cx").onclick=close;$("gv").focus();
     $("ok").onclick=async()=>{const v=parseV($("gv").value);
       if(v==null||v===0){$("ge").textContent="Escreva o valor assim: 50,00.";$("ge").hidden=false;return}
-      const cur=S.P.get(id)||x,g={valor:r2(v),data:$("gd").value||hoje(),obs:$("go").value.trim()};
+      const cur=S.P.get(id)||x,g={valor:r2(v),data:hoje(),obs:casa?"Aluguel da casa":""};
       $("ok").disabled=true;
       try{if(casa)await S.db.collection("pessoas").doc(id).set({...cur,pagouCasa:r2((Number(cur.pagouCasa)||0)+g.valor),pagamentos:[...(cur.pagamentos||[]),{...g,casa:true}]});
         else await S.db.collection("pessoas").doc(id).set({...cur,pagou:r2((Number(cur.pagou)||0)+g.valor),pagamentos:[...(cur.pagamentos||[]),g],descPago:g.obs?[cur.descPago,g.obs].filter(Boolean).join(", "):(cur.descPago||"")});close();toast("Pagamento de "+brl(g.valor)+" salvo")}
