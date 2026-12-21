@@ -194,10 +194,10 @@ function renderCasa(){
   $("edA").hidden=false;$("edA").dataset.d=aid;
   const rows=pessoas().filter(([id,x])=>ids.includes(id)||Number(x.pagouCasa));
   let pago=0;
-  $("casa").innerHTML=rows.length?rows.map(([id,x])=>{const c=ids.includes(id)?r2(parte*cota(d,id)):0,pg=Number(x.pagouCasa)||0,sd=r2(pg-c);pago+=pg;
+  $("casa").innerHTML=rows.length?rows.map(([id,x])=>{const c=ids.includes(id)?r2(parte*cota(d,id)):0,pg=Number(x.pagouCasa)||0,mv=Number(x.saldoCasaMovido)||0,sd=r2(pg-c-mv);pago+=pg;
     const h=(x.pagamentos||[]).filter(g=>g.casa);
     return`<div class="p"><span class="nm" style="display:flex;align-items:center">${esc(x.nome)}</span><span class="sd"><span class="fig"><small>Saldo</small><b class="num pos">${brl(Math.max(0,sd))}</b></span><span class="fig"><small>Deve</small><b class="num ${sd<-0.004?"neg":""}">${brl(Math.max(0,-sd))}</b></span></span>
-    <span class="tp"><span><small>Total</small><b class="num">${brl(c)}</b></span><span><small>Pagou</small><b class="num">${brl(pg)}</b></span></span>${h.length?`<span class="ln">Pago em ${h.map(g=>esc((g.data||"").split("-").reverse().join("/"))).filter(Boolean).join(", ")}</span>`:""}
+    <span class="tp"><span><small>Total</small><b class="num">${brl(c)}</b></span><span><small>Pagou</small><b class="num">${brl(pg)}</b></span></span>${h.length?`<span class="ln">Pago em ${h.map(g=>esc((g.data||"").split("-").reverse().join("/"))).filter(Boolean).join(", ")}</span>`:""}${mv?`<span class="ln">Saldo de ${brl(mv)} abatido nas despesas (com Rosi)</span>`:""}
     <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?"":`<span class="chip">Em dia</span>`}</span>
     <span class="ch"><button class="addpg" type="button" data-pgc="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém no aluguel.</span></div>`;
   pago=r2(pago);const resp=d.pagoPor&&S.P.get(d.pagoPor);
