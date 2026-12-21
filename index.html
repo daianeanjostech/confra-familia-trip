@@ -103,6 +103,7 @@ details.q summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sea2
 .tp>span{background:var(--sand);border-radius:10px;padding:6px 10px}
 .tp small{display:block;font-size:12px;color:var(--mut);font-weight:600}
 .tp b{display:block;font-family:Outfit,sans-serif;font-weight:800;font-size:19px}
+.d .dsd{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:2px}
 @media (prefers-reduced-motion:no-preference){.sh{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
 </style></head><body>
 <div class="wrap">
@@ -182,7 +183,7 @@ function render(){
     <span class="ch">${sd>0.004?`<span class="chip okc">Tem saldo</span>`:sd<-0.004?"":`<span class="chip">Em dia</span>`}${p.itens.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</span>
     <span class="ch"><button class="addpg" type="button" data-pg="${esc(id)}">+ Adicionar pagamento</button></span></div>`}).join(""):`<div class="p"><span class="hint">Ninguém na lista ainda.</span></div>`;
   $("despesas").innerHTML=ds.length?ds.map(([id,d])=>{const n=quem(d).length,nc=nCotas(d),v=Number(d.valor)||0;return`<button class="d" type="button" data-d="${esc(id)}">
-    <span class="dn">${esc(d.nome)}</span><span class="dv num">${v?brl(v):"—"}</span>
+    <span class="dn">${esc(d.nome)}${d.desc?`<span class="dsd">${esc(d.desc)}</span>`:""}</span><span class="dv num">${v?brl(v):"—"}</span>
     <span class="dm">${d.unidade?esc(nc+" "+d.unidade):`${n} ${n===1?"pessoa":"pessoas"}${nc>n?" · "+nc+" cotas":""}${v&&n?" · "+brl(up(v/nc))+(nc>n?" por cota":" cada"):""}${!v?` · <span class="falta">falta o valor</span>`:""}`}</span></button>`}).join(""):`<div class="d"><span class="hint">Nenhuma despesa ainda.</span></div>`;
 }
 
@@ -285,6 +286,7 @@ function editD(id){
   const sel=new Set(quem(x)),ct={...(x.cotas||{})};
   sheet(`<h2>${id?"Editar despesa":"Nova despesa"}</h2>
     <label class="f">Despesa<input id="dn" value="${esc(x.nome)}" placeholder="ex.: Gelo"></label>
+    <label class="f">Descrição (opcional)<input id="dd" value="${esc(x.desc||"")}" placeholder="ex.: peixe, camarão e queijos"></label>
     <label class="f">Responsável pagamento total<select id="dpp"><option value="">Não definido</option>${pessoasD().map(([i,p])=>`<option value="${esc(i)}" ${i===x.pagoPor?"selected":""}>${esc(p.nome)}</option>`).join("")}</select></label>
     <label class="f">Valor total (R$)<input id="dv" inputmode="decimal" placeholder="ex.: 350,00" value="${x.valor!=null?String(x.valor).replace(".",","):""}"></label>
     <div class="sec"><span class="hint" style="font-weight:600">Quem participa</span><span class="hint" id="dc"></span></div>
@@ -306,7 +308,7 @@ function editD(id){
       if(!nome){$("de").textContent="Escreva o nome da despesa.";$("de").hidden=false;return}
       if(raw&&v==null){$("de").textContent="Escreva o valor assim: 350,00.";$("de").hidden=false;return}
       try{const ref=id?S.db.collection("despesas").doc(id):S.db.collection("despesas").doc();
-        await ref.set({...x,nome,valor:v==null?null:r2(v),participantes:[...sel],cotas:Object.fromEntries([...sel].filter(i=>cq(i)>1).map(i=>[i,cq(i)])),pagoPor:$("dpp").value||null});close();toast("Despesa salva")}catch(e){$("de").textContent=msgDb();$("de").hidden=false}};
+        await ref.set({...x,nome,desc:$("dd").value.trim(),valor:v==null?null:r2(v),participantes:[...sel],cotas:Object.fromEntries([...sel].filter(i=>cq(i)>1).map(i=>[i,cq(i)])),pagoPor:$("dpp").value||null});close();toast("Despesa salva")}catch(e){$("de").textContent=msgDb();$("de").hidden=false}};
     if(id)confirmDel($("del"),async()=>{try{await S.db.collection("despesas").doc(id).delete();close();toast("Despesa apagada")}catch(e){toast(msgDb())}});
   });
 }
